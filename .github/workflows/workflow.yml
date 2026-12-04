@@ -1,0 +1,31 @@
+name: CI Workflow
+
+on:
+  push:
+    branches: [Adding-github-actions]
+  pull_request:
+    branches: [Adding-github-actions]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: python:3.9-slim
+    services:
+      redis:
+        image: redis:alpine
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Lint with flake8
+        run: flake8 service tests
+
+      - name: Lint with pylint
+        run: pylint service
+      - name: Run unit tests
+        env:
+          REDIS_HOST: redis
+        run: nosetests
